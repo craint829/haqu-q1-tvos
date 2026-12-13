@@ -61,6 +61,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         /** Hold OK on a tile: the activity shows the tile menu (move, remove from Home, app info). */
         void onTileLongPress(int position, View card);
         void onLibraryUp();
+        default boolean onLibraryKey(int key) { return false; }
     }
 
     static final class Entry {
@@ -386,12 +387,23 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             View row = LayoutInflater.from(ctx).inflate(R.layout.row_app_library, parent, false);
             View button = row.findViewById(R.id.btnLibrary);
             button.setOnClickListener(v -> listener.onLibraryRequested());
-            button.setOnFocusChangeListener((v, focused) -> { if (focused) listener.onLibraryFocused(); });
+            float density = parent.getResources().getDisplayMetrics().density;
+            int inner = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
+            int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density);
+            int h = tileHeightPx(w);
+            ViewGroup.LayoutParams lp = button.getLayoutParams(); lp.width = w; lp.height = h;
+            button.setLayoutParams(lp);
+            ViewGroup.MarginLayoutParams label = (ViewGroup.MarginLayoutParams) row.findViewById(R.id.name).getLayoutParams();
+            label.width = w; label.topMargin = h + Math.round(7 * density);
+            row.findViewById(R.id.name).setLayoutParams(label);
+            if (singleRow) row.getLayoutParams().width = inner / dockSize;
+            button.setOnFocusChangeListener((v, focused) -> {
+                v.animate().scaleX(focused ? 1.06f : 1f).scaleY(focused ? 1.06f : 1f).setDuration(120).start();
+                if (focused) listener.onLibraryFocused();
+            });
             button.setOnKeyListener((v, key, event) -> {
                 if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
-                if (key == KeyEvent.KEYCODE_DPAD_UP) listener.onLibraryUp();
-                return key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN
-                        || key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT;
+                return listener.onLibraryKey(key);
             });
             return new RecyclerView.ViewHolder(row) { };
         }

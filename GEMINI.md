@@ -1,3 +1,1 @@
-Gemini CLI reads this file. The guide for every coding agent in this repo is AGENTS.md, imported below.
-
-@AGENTS.md
+请先阅读 [AGENTS.md](AGENTS.md)，它是本仓库的 Agent 规则源。

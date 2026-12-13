@@ -1,0 +1,59 @@
+{
+  "files": [
+    {
+      "path": "companion/android/gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17",
+      "origin": "Pinned upstream launcher or TV Companion Gradle wrapper; licenses in THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "docs/images/screenshot-app-library.jpg",
+      "sha256": "a90fd18bda30e2f1a9ba2262e61239c277e29425b1bfac3dd5e300d2bb2055f8",
+      "origin": "Screenshot of the launcher running on a Haqu Q1 projector, captured over adb from the maintainer's own device"
+    },
+    {
+      "path": "docs/images/screenshot-home.jpg",
+      "sha256": "291847edeb2a65ccb5d51d183a8e4402ba546a5ae14791e594fd49d27f0288b1",
+      "origin": "Screenshot of the launcher running on a Haqu Q1 projector, captured over adb from the maintainer's own device"
+    },
+    {
+      "path": "docs/images/screenshot-network-panel-vpn-off.jpg",
+      "sha256": "67a3947cea3917469953a5f5a9c27169b13a6a5f0c6e7e63b9665512116aa994",
+      "origin": "Screenshot of the launcher running on a Haqu Q1 projector, captured over adb from the maintainer's own device"
+    },
+    {
+      "path": "docs/images/screenshot-network-panel-vpn-on.jpg",
+      "sha256": "e6c6edd589da7f9f079b5ee36af1eb73e1ae9ed7c2e466cf084ce4f033eac176",
+      "origin": "Screenshot of the launcher running on a Haqu Q1 projector, captured over adb from the maintainer's own device"
+    },
+    {
+      "path": "docs/images/screenshot-settings.jpg",
+      "sha256": "c9f73ef8a87a4289e29b4134ef2655376937b4ba69bbf8305d436022c9c0ec0a",
+      "origin": "Screenshot of the launcher running on a Haqu Q1 projector, captured over adb from the maintainer's own device"
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable-nodpi/banner.jpg",
+      "sha256": "839c222dd3b2408f955e9af2b1fd5c22314c8873768b55d941c743dcc49f89ef",
+      "origin": "Pinned upstream launcher or TV Companion Gradle wrapper; licenses in THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "launcher/app/src/main/res/drawable-nodpi/banner_netease_music.png",
+      "sha256": "070a7980655b1b0ab8195dbdd78581acaa68db079b7d6df3e2815b06bbeaaa1a",
+      "origin": "Launcher banner composed locally from the app's own icon (see docs/FEATURES.md)"
+    },
+    {
+      "path": "launcher/app/src/main/res/font/outfit.ttf",
+      "sha256": "fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade",
+      "origin": "Pinned upstream launcher or TV Companion Gradle wrapper; licenses in THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "launcher/app/src/main/res/mipmap-xhdpi/ic_launcher.jpg",
+      "sha256": "6460d3b890488434417f50633b843af88914bdd82fb8f8c5488046e59c3af100",
+      "origin": "Pinned upstream launcher or TV Companion Gradle wrapper; licenses in THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "launcher/gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17",
+      "origin": "Pinned upstream launcher or TV Companion Gradle wrapper; licenses in THIRD_PARTY_NOTICES.md"
+    }
+  ]
+}

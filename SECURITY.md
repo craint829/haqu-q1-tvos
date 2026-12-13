@@ -1,31 +1,9 @@
-# Security
+# 安全与隐私
 
-CleanYourTV talks to TVs over ADB and installs a launcher on them, so a security bug here can
-reach people's living rooms. Please report anything you find privately, not in a public issue.
+核心桌面无 INTERNET 权限；可选 Companion 与网络/影音客户端权限独立。Home 守护涉及无障碍、通知监听及系统设置能力，只按设备需要授权；不把它包装成零权限工具。
 
-## How to report
+系统变更先记录、只动白名单、保留原 Home 与输入服务。公开安装默认 keep_adb=false；结束维护按 docs/INSTALL.md 关闭并核验 ADB。处于授权维护中不突然断连。
 
-Use GitHub's private vulnerability reporting: open the
-[Security tab](https://github.com/Gathin23/cleanyourtv/security) and choose **Report a vulnerability**.
-Only the maintainer sees the report. If that doesn't work for you, email
-[hello@itsgathin.com](mailto:hello@itsgathin.com) with "Security" in the subject.
+不要公开账号、订阅、节点认证、ADB/签名私钥、连接码、个人地址、设备标识或原始系统日志。private/、local/、构建目录被忽略；实际导出还受 public-files.json 允许清单限制，不能只依赖 .gitignore。
 
-Please include what is affected (the prompt, a tool in `tools/`, the launcher, a debloat list),
-the steps to reproduce it, and what an attacker could do with it.
-
-## What counts
-
-- The launcher (`com.gathin.tvhome`) doing something it shouldn't: reaching the network, exposing
-  data to other apps, or being made to open something it shouldn't.
-- The tools (`tools/tv.py`, `disable.sh`, `restore.sh`, `theme.sh`, `recovery.py`) running commands
-  on a device or computer they weren't pointed at, or mishandling paths and input.
-- A debloat list or the prompt leading to a TV that can't be restored with `tools/restore.sh`.
-- Anything in a pull request that runs code on a contributor's or maintainer's machine.
-
-ADB itself is powerful by design. Turning on USB or network debugging lets any computer on your
-network ask to connect, and the TV asks you to allow it. Turn debugging off when you're done.
-
-## What happens next
-
-You'll get a reply within a few days. Fixes go into `main` with credit to you, unless you'd rather
-stay anonymous. Please give a fix a reasonable chance to ship before you publish details.
+发现漏洞请先在本地生成最小脱敏复现。GitHub 项目建立后维护者应启用 Private vulnerability reporting，再通过 Security → Report a vulnerability 私下提交；该渠道未开启前，不将密钥或可直接利用的敏感内容写到公开 Issue。当前没有编造一个尚不存在的维护邮箱或仓库地址。

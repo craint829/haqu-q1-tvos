@@ -2,7 +2,7 @@ package com.gathin.tvhome;
 
 import java.util.List;
 
-/** Vendor source numbers for passthrough inputs, such as Xiaomi's EXTSRC_PLAY route. */
+/** Vendor source numbers for passthrough inputs, such as a vendor's own EXTSRC_PLAY route. */
 final class InputSources {
     private InputSources() {
     }

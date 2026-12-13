@@ -1,70 +1,52 @@
-name: CI
-
+name: Public source checks
 on:
   push:
-    branches: [main]
   pull_request:
-
+  workflow_dispatch:
 permissions:
   contents: read
-
 jobs:
-  lists-and-tools:
-    name: Lists, tools and docs
+  source:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Tools virtualenv
-        run: |
-          python3 -m venv tools/venv
-          tools/venv/bin/pip install -q -r tools/requirements.txt
-      - name: Example lists, README tables, shell helpers
-        env:
-          CLEANYOURTV_STRICT: ${{ github.event_name == 'push' && '1' || '' }}
-        run: python3 -m unittest discover -s tests -v
-
-  tables:
-    # Main only: a list PR adds just its folder and tv.json, so on a pull request the tables lag on purpose.
-    # A job of its own, so "the tables want regenerating" never reads as "the lists are broken": the merge
-    # bot waits for main to be green between merges and regenerates the tables after the wave.
-    name: README tables
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
         with:
-          python-version: "3.12"
-      - name: README TV tables match examples/*/tv.json
-        run: |
-          python3 tools/gen_tables.py --check || {
-            echo "::error::README.md and examples/README.md are generated from examples/*/tv.json. A maintainer runs python3 tools/gen_tables.py on main and commits the result; contributors never need to."
-            exit 1
-          }
-
-  launcher:
-    name: Launcher build and unit tests
+          distribution: temurin
+          java-version: '17'
+      - run: python -m pip install -r companion/scripts/requirements.txt
+      - run: python -m unittest discover -s custom-tools -p 'test_*.py' -v
+      - run: python -m unittest discover -s companion/tests -v
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/check_smarttube_patch.py
+      - run: python scripts/check_public.py
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: platforms;android-34 build-tools;34.0.0
+          packages: 'platforms;android-36 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests, lint and release build
-        working-directory: launcher
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
-      - name: The launcher stays small
-        run: |
-          size=$(stat -c %s launcher/app/build/outputs/apk/release/app-release.apk)
-          echo "release APK: $((size / 1024)) KB"
-          test "$size" -lt 589824 || { echo "APK is over 576 KB; the launcher targets 1 GB TVs, keep it small"; exit 1; }
+      - name: Launcher tests, lint, development and unsigned release builds
+        run: sh launcher/gradlew -p launcher --no-daemon testReleaseUnitTest lintRelease assembleDebug assembleRelease
+      - name: Companion lint and builds
+        run: sh companion/android/gradlew -p companion/android --no-daemon lintRelease assembleDebug assembleRelease
+      - run: python3 scripts/check_apk_size.py
+      - name: Reviewable build artifacts (not an automatic release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-and-development-builds
+          path: |
+            launcher/app/build/outputs/apk/
+            launcher/app/build/reports/
+            companion/android/app/build/outputs/apk/
+            companion/android/app/build/reports/
+          retention-days: 7

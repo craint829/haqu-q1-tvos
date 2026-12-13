@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The network pill's panel: a glass slab placed under the network pill by NetworkPanelActivity (the anchor x
+     comes from Home, so it follows the pill wherever it sits). The slab is drawn by GlassPanelView, which
+     shows the blurred picture of Home behind it; the panel is wider than the slab by the room the shadow
+     needs, and the rows are padded by the same amount. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrim"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.gathin.tvhome.GlassPanel
+        android:id="@+id/panel"
+        android:layout_width="372dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="89dp">
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp" />
+    </com.gathin.tvhome.GlassPanel>
+</FrameLayout>

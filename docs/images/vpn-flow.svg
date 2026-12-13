@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="VPN 后台静默开关调用链">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1322"/>
+      <stop offset="1" stop-color="#12294A"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="ok" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#34D17A" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#34D17A" stop-opacity="0.08"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8FC7FF"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="520" fill="url(#bg)"/>
+
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',system-ui,-apple-system,'Segoe UI',sans-serif">
+    <text x="50" y="62" font-size="34" font-weight="700" fill="#FFFFFF">VPN 后台静默开关 · 调用链</text>
+    <text x="50" y="100" font-size="19" fill="#FFFFFF" fill-opacity="0.72">桌面只发一条广播，隧道由 Clash 自己在后台建立或拆除</text>
+
+    <!-- 卡片 1 -->
+    <g transform="translate(50 150)">
+      <rect width="310" height="196" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.26"/>
+      <circle cx="40" cy="42" r="17" fill="#3FA9F5"/>
+      <text x="40" y="49" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">1</text>
+      <text x="70" y="49" font-size="23" font-weight="700" fill="#FFFFFF">桌面网络面板</text>
+      <text x="26" y="92" font-size="15" fill="#8FC7FF" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">com.gathin.tvhome</text>
+      <text x="26" y="132" font-size="18" fill="#FFFFFF" fill-opacity="0.86">发送显式广播</text>
+      <text x="26" y="164" font-size="16" fill="#FFFFFF" fill-opacity="0.62" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">want = true / false</text>
+    </g>
+
+    <!-- 箭头 1→2 -->
+    <line x1="368" y1="248" x2="436" y2="248" stroke="#8FC7FF" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="402" y="232" font-size="14" text-anchor="middle" fill="#8FC7FF">广播</text>
+
+    <!-- 卡片 2 -->
+    <g transform="translate(445 150)">
+      <rect width="310" height="196" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.26"/>
+      <circle cx="40" cy="42" r="17" fill="#7B5CFF"/>
+      <text x="40" y="49" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">2</text>
+      <text x="70" y="49" font-size="23" font-weight="700" fill="#FFFFFF">桥接应用</text>
+      <text x="26" y="92" font-size="14" fill="#C7B6FF" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">com.gathin.tvhome.vpnbridge</text>
+      <text x="26" y="132" font-size="18" fill="#FFFFFF" fill-opacity="0.86">与 Clash 同 UID、同签名</text>
+      <text x="26" y="164" font-size="16" fill="#FFFFFF" fill-opacity="0.62">因此能调用未导出的组件</text>
+    </g>
+
+    <!-- 箭头 2→3 -->
+    <line x1="763" y1="248" x2="831" y2="248" stroke="#8FC7FF" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="797" y="232" font-size="14" text-anchor="middle" fill="#8FC7FF">同 UID</text>
+
+    <!-- 卡片 3 -->
+    <g transform="translate(840 150)">
+      <rect width="310" height="196" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.26"/>
+      <circle cx="40" cy="42" r="17" fill="#34D17A"/>
+      <text x="40" y="49" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">3</text>
+      <text x="70" y="49" font-size="23" font-weight="700" fill="#FFFFFF">Clash 补丁版</text>
+      <text x="26" y="92" font-size="15" fill="#8FE3B4" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">com.github.kr328.clash</text>
+      <text x="26" y="130" font-size="16" fill="#FFFFFF" fill-opacity="0.86">开：启动 TunService</text>
+      <text x="26" y="162" font-size="16" fill="#FFFFFF" fill-opacity="0.86">关：广播 CLASH_REQUEST_STOP</text>
+    </g>
+
+    <!-- 结论条 -->
+    <g transform="translate(50 388)">
+      <rect width="1100" height="84" rx="22" fill="url(#ok)" stroke="#34D17A" stroke-opacity="0.45"/>
+      <g font-size="20" fill="#FFFFFF">
+        <circle cx="52" cy="42" r="14" fill="#34D17A"/>
+        <path d="M 45 42 l 5 5 l 9 -10" fill="none" stroke="#0B1322" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="78" y="49">全程不显示 Clash 界面</text>
+
+        <circle cx="404" cy="42" r="14" fill="#34D17A"/>
+        <path d="M 397 42 l 5 5 l 9 -10" fill="none" stroke="#0B1322" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="430" y="49">不使用无障碍</text>
+
+        <circle cx="706" cy="42" r="14" fill="#34D17A"/>
+        <path d="M 699 42 l 5 5 l 9 -10" fill="none" stroke="#0B1322" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="732" y="49">隧道 1 秒内建立或消失</text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -126,7 +126,7 @@ def restart(dev, pause=time.sleep):
             # retain any newly observed service belonging to another app.
             saved.update(components(get(SERVICES)))
             write(saved, 1)
-            pause(1)  # Xiaomi needs a real list change before the clear (#726).
+            pause(1)  # Some firmware needs a real list change before the clear (#726).
             cycle(dev, user, saved)  # TCL G05 needs a two-second off interval (#994).
             stable = 0
             for _ in range(7):

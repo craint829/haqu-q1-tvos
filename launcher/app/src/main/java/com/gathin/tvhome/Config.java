@@ -136,6 +136,18 @@ final class Config {
     /** The focused tile and the glass highlight swing past their target before settling (config.xml, focus_overshoot). */
     final boolean focusOvershoot;
     final String vpnApp;
+    /**
+     * network_panel: the network pill opens a glass panel with a Wi-Fi row and a VPN switch, instead of going
+     * straight to Wi-Fi settings. The VPN row drives the vpn_app's own switch through the accessibility helper
+     * (VpnProfileControl), because a VPN app rarely exports anything that starts or stops it.
+     */
+    final boolean networkPanel;
+    /**
+     * wifi_settings_uri: where the panel's Wi-Fi row goes when the TV has no standard Wi-Fi settings page. A
+     * vendor deep link such as haqu://setting:8080/home?tag=side_function_tag_pre_wifi; empty falls back to
+     * SystemSettings' ACTION_WIFI_SETTINGS chain.
+     */
+    final String wifiSettingsUri;
     final boolean showHomeSettingsShortcut;
     /** One line under the clock: CPU, free memory, free storage. Off unless config or a theme turns it on. */
     final boolean showStats;
@@ -270,7 +282,8 @@ final class Config {
                    List<RaceWeekend.Race> raceCalendar, boolean cinematicHome, boolean ambientGlow, boolean appGlow, boolean fadeRows, int homeIdleClockMinutes,
                    boolean keyFilter, boolean dockGlass, String glowStyle, boolean wallpaperCaptions,
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
-                   Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways) {
+                   Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways,
+                   boolean networkPanel, String wifiSettingsUri) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -365,6 +378,8 @@ final class Config {
         this.powerOnHome = powerOnHome;
         this.homeLongPressHome = homeLongPressHome;
         this.powerOnHomeAlways = powerOnHomeAlways;
+        this.networkPanel = networkPanel;
+        this.wifiSettingsUri = wifiSettingsUri;
         this.wifiStatusWarnings = wifiStatusWarnings;
         this.topBarApps = Collections.unmodifiableList(topBarApps);
         this.showGreeting = showGreeting;
@@ -395,6 +410,26 @@ final class Config {
     /** The folder the theme tools push into; null when external storage is unavailable. */
     static File dir(Context ctx) {
         return ctx.getExternalFilesDir(null);
+    }
+
+    /**
+     * Vendor settings entries to try when no standard settings page resolves (SystemSettings): the theme
+     * overlay's {@code settings_fallback_components} first, then config.xml's array. Read on its own so the
+     * settings pills work in the activities that never build a Config (QuickSettingsActivity, RemoteKeys).
+     */
+    static List<String> settingsFallback(Context ctx) {
+        List<String> out = new ArrayList<>();
+        try {
+            File dir = dir(ctx);
+            File file = dir != null ? new File(dir, FILE_NAME) : null;
+            boolean mounted = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
+            JSONObject json = readOverlay(ctx, file, mounted);
+            if (json != null) out.addAll(stringList(json, "settings_fallback_components", new ArrayList<String>()));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "settings fallback overlay: " + e.getMessage());
+        }
+        out.addAll(Arrays.asList(ctx.getResources().getStringArray(R.array.settings_fallback_components)));
+        return out;
     }
 
     static Config load(Context ctx) {
@@ -446,6 +481,8 @@ final class Config {
         boolean wallpaperCaptions = res.getBoolean(R.bool.wallpaper_captions);
         boolean tileMenu = res.getBoolean(R.bool.tile_menu);
         String vpn = res.getString(R.string.vpn_app).trim();
+        boolean networkPanel = res.getBoolean(R.bool.network_panel);
+        String wifiSettingsUri = res.getString(R.string.wifi_settings_uri).trim();
         boolean homeSettings = res.getBoolean(R.bool.show_home_settings_shortcut);
         boolean showStats = res.getBoolean(R.bool.show_stats);
         boolean library = res.getBoolean(R.bool.app_library);
@@ -550,6 +587,8 @@ final class Config {
             wallpaperCaptions = bool(json, "wallpaper_captions", wallpaperCaptions);
             tileMenu = bool(json, "tile_menu", tileMenu);
             vpn = string(json, "vpn_app", vpn);
+            networkPanel = bool(json, "network_panel", networkPanel);
+            wifiSettingsUri = string(json, "wifi_settings_uri", wifiSettingsUri).trim();
             homeSettings = bool(json, "show_home_settings_shortcut", homeSettings);
             showStats = bool(json, "show_stats", showStats);
             library = bool(json, "app_library", library);
@@ -660,7 +699,7 @@ final class Config {
                 dockBand, cinematicDots, cinematicWhiteFocus, wifiStatusColor, cinematicScrim, cinematicArt, wallpaperMoods, gamepadPassthrough,
                 consumeVolumeKeys, powerOnHome, homeLongPressHome, wifiStatusWarnings, topBarApps, showGreeting, headerWhite, clockWallpaper,
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
-                dateBelowClock, vpnPill, locale, powerOnHomeAlways);
+                dateBelowClock, vpnPill, locale, powerOnHomeAlways, networkPanel, wifiSettingsUri);
     }
 
     /**
@@ -736,7 +775,7 @@ final class Config {
     /** Reads and parses the overlay; any problem means "no overlay", never a crash on the home screen. */
     /**
      * The overlay, or before external storage is mounted, the copy kept from the last time it was read. Home can
-     * start before the card is mounted (seen at every boot on a Xiaomi MiTV-MTEQ0), and without the copy it comes
+     * start before the card is mounted (seen at every boot on this projector), and without the copy it comes
      * up with the built-in dock order. A missing file on mounted storage still means no overlay.
      */
     private static JSONObject readOverlay(Context ctx, File file, boolean mounted) {

@@ -1,21 +1,31 @@
-tools/venv
-tools/adbkey/
+.gradle/
+build/
 __pycache__/
-launcher/.gradle/
-launcher/build/
-launcher/app/build/
-launcher/local.properties
-# your own TV's dumps (serial, android_id, device names) stay local
+*.pyc
+venv/
+.venv/
+private/
+local/
 backup/
-# session screenshots and working notes (may show the Wi-Fi name or account avatar) stay local
+backups/
 shots/
 work/
-# Perfetto traces from tools/trace.py: large, and they hold the TV's process list
-traces/
-.DS_Store
-
-# Generated install bundles and JVM crash reports stay out of contributions.
+dist/
+adbkey/
+local.properties
+keystore.properties
+gradle.properties.local
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
 *.apk
 *.aab
-launcher/hs_err_pid*.log
-launcher/replay_pid*.log
+*.log
+*.hprof
+*.mp4
+.env
+.env.*
+!.env.example
+.DS_Store

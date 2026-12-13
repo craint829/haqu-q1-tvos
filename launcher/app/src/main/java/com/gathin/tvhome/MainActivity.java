@@ -201,6 +201,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** Optional time-of-day backdrop (config.xml, sky_intensity); 0 keeps it hidden. */
     private SkyView sky;
     private String vpnApp;
+    /** network_panel: the network pill opens the Wi-Fi / VPN panel instead of going straight to settings. */
+    private boolean networkPanel;
     /** vpn_pill: the VPN shown as its own pill (btnVpn) instead of a badge in the network pill. Off with top_menu. */
     private boolean vpnPill;
     private TextView btnVpn;
@@ -510,6 +512,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             date.setPadding(0, (int) (4 * density), 0, 0);
         }
         vpnApp = cfg.vpnApp;
+        networkPanel = cfg.networkPanel;
         vpnPill = cfg.vpnPill && !cfg.topMenu;
         btnVpn = findViewById(R.id.btnVpn);
         moduleCards = cfg.moduleCards;
@@ -572,7 +575,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         });
         ((GridLayoutManager) grid.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
-            @Override public int getSpanSize(int position) { return !singleRow && adapter != null && adapter.isLibraryAt(position) ? COLUMNS : 1; }
+            @Override public int getSpanSize(int position) { return 1; }
         });
         grid.setHasFixedSize(true);
         grid.setItemAnimator(null);
@@ -940,6 +943,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        CleanHomeController.resumed(this, true);
+        GuardKeep.ensureHomeKey(this);
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1151,9 +1156,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onPause() {
         super.onPause();
+        CleanHomeController.resumed(this, false);
         root.removeCallbacks(showIdleClock);
         endReorder();   // Home or another app while reordering keeps the order so far
-        wallpaperPlayer.stop();
+        // The wallpaper is not stopped here: a panel that only covers part of Home (the vendor's settings
+        // slab, the quick settings) pauses Home without stopping it, and the video has to keep playing behind
+        // it. onStop stops it, which is every case where Home is really off screen.
         stopAmbientAnimation();
         hero.animate().cancel();
         ambient.animate().cancel();
@@ -1171,6 +1179,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onStop() {
         super.onStop();
+        wallpaperPlayer.stop();
         started = false;
         unregisterReceiver(timeReceiver);
         handler.removeCallbacks(clockCheck);
@@ -2366,9 +2375,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     @Override public void onLibraryUp() {
-        if (adapter.appCount() == 0) { firstTopButton().requestFocus(); return; }
-        int lastRow = ((adapter.appCount() - 1) / COLUMNS) * COLUMNS;
-        focusTile(Math.min(lastRow + lastFocused % COLUMNS, adapter.appCount() - 1));
+        if (singleRow || adapter.appCount() < COLUMNS) { firstTopButton().requestFocus(); return; }
+        focusTile(adapter.focusablePosition(adapter.appCount() - COLUMNS));
+    }
+
+    @Override public boolean onLibraryKey(int key) {
+        if (key == KeyEvent.KEYCODE_DPAD_UP) { onLibraryUp(); return true; }
+        boolean backward = rtlAppGrid ? key == KeyEvent.KEYCODE_DPAD_RIGHT : key == KeyEvent.KEYCODE_DPAD_LEFT;
+        if (backward && adapter.appCount() > 0) {
+            focusTile(adapter.focusablePosition(adapter.appCount() - 1)); return true;
+        }
+        return key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_DPAD_DOWN;
     }
 
     private void focusLibrary() {
@@ -2643,13 +2660,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         } catch (Exception ignored) {
         }
-        // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
-        boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
+        // The pill names the network; the green lock-and-VPN capsule is drawn in place of a word only while a
+        // VPN is up. A VPN that is down says nothing here: the panel behind the pill is where it is switched.
         if (vpnPill) updateVpnPill(vpn);
-        if ((vpn || vpnDown) && !vpnPill) {
-            // Network name, then the green lock-and-VPN (or red "VPN off") capsule drawn in place of the word.
-            String badge = getString(vpn ? R.string.vpn : R.string.vpn_off);
-            VpnBadge span = new VpnBadge(vpn ? getDrawable(R.drawable.ic_lock) : null, density);
+        if (vpn && !vpnPill) {
+            // Network name, then the green lock-and-VPN capsule drawn in place of the word.
+            String badge = getString(R.string.vpn);
+            VpnBadge span = new VpnBadge(getDrawable(R.drawable.ic_lock), density);
             // The pill has a maximum width and ellipsizes at the end, which would cut the badge off after
             // a long network name, so shorten the name to whatever room the badge leaves. The Wi-Fi icon and its
             // gap are counted by hand: until the pill has a resolved layout direction (the first call, from
@@ -2783,6 +2800,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * vpn_pill the VPN app has its own pill, so this one always opens Wi-Fi settings.
      */
     private void openNetworkPill() {
+        if (networkPanel) {
+            // Under the pill, wherever the theme put it.
+            int[] at = new int[2];
+            btnWifi.getLocationOnScreen(at);
+            // The panel's glass shows what is behind it, so Home is photographed before the panel opens.
+            Backdrop.capture(this, wallpaperPlayer != null ? wallpaperPlayer.video() : null);
+            open(new Intent(this, NetworkPanelActivity.class)
+                    .putExtra(NetworkPanelActivity.EXTRA_ANCHOR_X, at[0] + btnWifi.getWidth() / 2));
+            return;
+        }
         Intent i = vpnPill ? null : vpnAppIntent();
         open(i != null ? i : systemIntent(Settings.ACTION_WIFI_SETTINGS));
     }
@@ -2929,8 +2956,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     /** Switches to a passthrough input (HDMI, AV). An input mapped in `input_sources` is opened by sending
-     *  `input_action` with its source number as the int extra "input" (Xiaomi China firmware, whose tvplayer
-     *  answers com.xiaomi.mitv.tvplayer.EXTSRC_PLAY and nothing else). Otherwise the standard way is
+     *  `input_action` with its source number as the int extra "input" (vendor firmware whose TV player answers
+     *  its own EXTSRC_PLAY action and nothing else). Otherwise the standard way is
      *  ACTION_VIEW on its channel URI, which the Live TV app handles; where nothing takes that, the
      *  configured `input_action` is sent with the same URI instead (XGIMI's HDMI player only answers
      *  com.xgimi.action.hdmiPlayer). With `input_uri_scheme` set (YaOS: live-tv) the same URI goes out
@@ -2939,7 +2966,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      *  for ACCESS_TV_SOURCE). */
     private void openInput(String inputId) {
         // A CEC device is a child input of its HDMI port; the vendor source number belongs to the port
-        // (MiTV-MFFU0). Only that lookup uses the parent: the generic path below still opens the child.
+        // on such boards. Only that lookup uses the parent: the generic path below still opens the child.
         String sourceId = inputId;
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim != null) {
@@ -3255,7 +3282,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
         if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
-        // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the
+        addSettingsMenuRow(rows, popup, R.string.clean_title, () -> startActivity(new Intent(this, CleanActivity.class)));
+        // Firmware that ships its own settings app next to the AOSP one (the projector firmware is one): the
         // vendor app holds pages the AOSP settings has no row for, such as Account & Security with
         // the ADB switch. Offered here only while one of them is installed.
         if (SystemSettings.vendorIntent(this) != null) {

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shares Clash for Android's UID (android:sharedUserId) and signing key, so it may start and stop
+     Clash's tunnel service, which is protected by the signature permission BIND_VPN_SERVICE. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.gathin.tvhome.vpnbridge"
+    android:sharedUserId="com.gathin.tvhome.shared"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <application
+        android:allowBackup="false"
+        android:label="VPN Bridge">
+
+        <receiver
+            android:name=".ToggleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.vpnbridge.action.TOGGLE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

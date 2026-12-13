@@ -32,6 +32,7 @@ import java.util.concurrent.Executors;
 /** Displays and rotates a theme's local wallpaper images while Home is visible. */
 final class WallpaperPlayer {
     private final FrameLayout root;
+    private final VideoWallpaper video;
     private final ImageView image;
     private final int backgroundColor;
     private final List<File> files;
@@ -96,6 +97,7 @@ final class WallpaperPlayer {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             showFirst();
         }
+        video = new VideoWallpaper(context, root, image, "home", 0.12f);
     }
 
     /**
@@ -130,11 +132,18 @@ final class WallpaperPlayer {
 
     void start() {
         active = true;
+        video.start();
         update();
+    }
+
+    /** The video wallpaper, for the picture a panel's glass shows behind itself. */
+    VideoWallpaper video() {
+        return video;
     }
 
     void stop() {
         active = false;
+        video.stop();
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
@@ -160,13 +169,14 @@ final class WallpaperPlayer {
     }
 
     void close() {
+        video.close();
         active = false;
         closed = true;
         decoder.shutdownNow();
     }
 
     void update() {
-        if (!active || closed || loading || files.isEmpty()) return;
+        if (!active || closed || loading || video.selected() || files.isEmpty()) return;
         String previous = preferences.getString("image", "");
         // A picture outside the time of day's group (the group changed) is replaced at once, not after the interval.
         List<File> playable = playable();

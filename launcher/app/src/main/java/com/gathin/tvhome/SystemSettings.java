@@ -9,7 +9,7 @@ import android.net.Uri;
 import android.provider.Settings;
 
 /** The standard settings intent, or, when nothing usable answers it, the first vendor settings entry
- *  from settings_fallback_components that is installed (Xiaomi China, TCL / FFALCON, Fire OS). */
+ *  from settings_fallback_components that is installed (the projector settings, TCL / FFALCON, Fire OS). */
 final class SystemSettings {
     private SystemSettings() {}
 
@@ -24,13 +24,12 @@ final class SystemSettings {
         return vendor != null ? vendor : standard;
     }
 
-    /** The first vendor settings entry from settings_fallback_components that is installed, or null
-     *  when none is. China-market firmware keeps pages the AOSP TV settings has no row for -
-     *  Xiaomi's Account & Security, where the ADB switch lives - in the vendor's own settings app;
-     *  MainActivity's Settings menu offers it as "Native settings" while one is installed. */
+    /** The first vendor settings entry from settings_fallback_components (config.xml, or a theme's
+     *  config.json) that is installed, or null when none is. China-market firmware keeps pages the AOSP TV
+     *  settings has no row for - such as the page with the ADB switch - in the vendor's own settings app; MainActivity's Settings menu offers it as "Native settings" while one is installed. */
     static Intent vendorIntent(Context context) {
         PackageManager pm = context.getPackageManager();
-        for (String value : context.getResources().getStringArray(R.array.settings_fallback_components)) {
+        for (String value : Config.settingsFallback(context)) {
             ComponentName component = ComponentName.unflattenFromString(value);
             if (component == null) continue;
             // Explicit resolveActivity() always succeeds, so check the package exists instead.

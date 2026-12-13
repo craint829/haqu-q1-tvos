@@ -2,29 +2,49 @@ plugins {
     id 'com.android.application'
 }
 
+// Public builds work without a maintainer key. Partial signing configuration is an error.
+def signingNames = ['CYT_STORE_FILE', 'CYT_STORE_PASSWORD', 'CYT_KEY_ALIAS', 'CYT_KEY_PASSWORD']
+def signingValues = signingNames.collect { providers.environmentVariable(it).orNull }
+def hasReleaseSigning = signingValues.every { it != null && !it.isEmpty() }
+if (signingValues.any { it != null } && !hasReleaseSigning) {
+    throw new GradleException('Set all four CYT signing environment variables, or leave all unset.')
+}
+
 android {
     namespace 'com.gathin.tvhome'
-    compileSdk 34
+    compileSdk 36
+    buildToolsVersion "35.0.0"
 
     defaultConfig {
-        // Opt-in identity for firmware with a package-name HOME allowlist; see docs/devices/xiaomi-mitv-aetp0-dofus.md.
+        // Opt-in identity for firmware with a package-name HOME allowlist; see docs/device-profiles/haqu-q1.json.
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 9
-        versionName '3.0'
+        versionCode 12
+        versionName '3.0-living.1'
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            privateRelease {
+                storeFile file(signingValues[0])
+                storePassword signingValues[1]
+                keyAlias signingValues[2]
+                keyPassword signingValues[3]
+            }
+        }
+    }
     buildTypes {
         release {
             // R8 strips and optimises the code (AndroidX included): smaller APK, faster start on a slow TV CPU.
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Sideloaded over ADB, never published: sign with the debug key so it installs over a debug build.
-            signingConfig signingConfigs.debug
+            if (hasReleaseSigning) signingConfig signingConfigs.privateRelease
         }
     }
+
+    testOptions { unitTests.includeAndroidResources = true }
 
     packagingOptions {
         resources {
@@ -45,4 +65,5 @@ dependencies {
     implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
     // Test only (never in the APK): plain JVM tests for the module card validators, src/test.
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.17'
 }

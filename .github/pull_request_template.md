@@ -1,26 +1,11 @@
-<!-- Thanks. One or two sentences on what this changes and the TV it was tried on is plenty. -->
+## 问题与变化
 
-**Tested on:** <!-- model, Android version -->
+什么触发问题，改后是什么行为？
 
-### If this adds or changes a TV list
-- [ ] `examples/<brand>-<model>/debloat.txt`, header with model, Android version and firmware build
-- [ ] Only packages I actually disabled and lived with; anything I had to re-enable is noted
-- [ ] `examples/<brand>-<model>/tv.json` with the TV, OS, brand and notes; nothing changed outside my folder (the README tables are generated from it)
-- [ ] Nothing in the list uninstalls
+## 验证与设备
 
-### If this touches the launcher
-- [ ] Verified on a real TV, screenshot attached
-- [ ] D-pad checked from every edge (Up, Down, Left, Right)
-- [ ] No network, no background service, no new permission
-- [ ] New strings in `values/strings.xml` and the other `values-*` folders
-- [ ] Anything TV-specific is in `config.xml` or a theme, not in code
+准确型号/固件；自动测试与实体操作分开；未测试如实写。
 
-### If this adds or changes a theme
-- [ ] `themes/<name>/config.json` and `themes/<name>/screenshot.jpg`: Home on a real TV with the theme, 1280×720 JPEG under 300 KB
-- [ ] A row in `themes/README.md` showing the screenshot
+## 恢复与公开内容
 
-### If this adds a theme key (a switch)
-- [ ] A screenshot of the key on a real TV and its row in `docs/switches.md`
-
-### If this adds an add-on
-- [ ] `addons/<name>/screenshot.jpg`: the add-on on a real TV, 16:9 JPEG under 300 KB, shown in its row in `addons/README.md`
+如何回退？是否保留原桌面与输入服务？确认没有个人配置、账号/设备标识、密钥或未授权素材。

@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * locale: the language the launcher shows itself in, instead of the TV's. A China-market Xiaomi offers Chinese and
+ * locale: the language the launcher shows itself in, instead of the TV's. Some China-market firmware offers Chinese and
  * English only, so a Vietnamese owner saw the launcher in Chinese although it is translated into Vietnamese.
  * Each activity wraps its base context here; an empty or malformed tag leaves the TV's language.
  */

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "model": "HQQ1",
+  "marketing_name": "哈趣 Q1 投影仪",
+  "android": "9 (API 28)",
+  "firmware": "PPR2.180905.006.A1 dev-keys / TVOS-04.16.031.01.12",
+  "abi": ["armeabi-v7a", "armeabi"],
+  "tested_launcher_version": "3.0-living.1 + 本地两处设备适配改动（debug 构建）",
+  "validation_date": "2026-12-11",
+  "scope": "未验证设备；已完成只读识别、首次快照、普通应用启动与 Home 守护启用",
+  "components": {
+    "stock_home_package": "com.dangbei.leard.leradlauncher",
+    "stock_home_activity": "com.dangbei.launcher.home.LauncherActivity",
+    "live_tv_package": null,
+    "screensaver_package": "com.google.android.deskclock（当前 screensaver_components）；com.dangbei.lerad.screensaver 未启用"
+  },
+  "display": {
+    "physical_size": "1920x1080",
+    "physical_density": 240,
+    "note": "用户曾把密度覆盖为 500（视口 614×345dp，布局塌陷），已 wm density reset 回到 240"
+  },
+  "local_changes": [
+    "CleanHomeController.connect()：原桌面包名改为读取 Config.stockHomeRedirect，缺省即本机原厂桌面 com.dangbei.leard.leradlauncher",
+    "CleanHomeController.key()：仅在 API>=33 时过滤方向键。API<33 时 pulse() 无法回放方向键，若继续过滤会让原桌面无法导航",
+    "主题覆盖 private/themes/haqu-q1/config.json：stock_home_redirect=com.dangbei.leard.leradlauncher",
+    "private/tools/haqu_setup_home.py：哈趣专用启用/恢复脚本（仓库 setup-home 被型号校验锁定，不能用于本机）"
+  ],
+  "capabilities": {
+    "ordinary_launch": "passed（截图确认：时钟/问候/日期/应用栏/应用库按钮均正常）",
+    "app_add_remove": "not_tested（需实体遥控器）",
+    "physical_dpad_single_step": "not_tested（需实体遥控器）",
+    "triple_home_both_directions": "not_tested（需实体遥控器）",
+    "stock_home_pulled_back": "passed（am start 当贝桌面后约 0.5 秒被拉回新桌面，日志 uid 10046 启动 MainActivity）",
+    "sleep_wake_returns_to_custom_home": "not_tested",
+    "zero_flash_on_wake": "not_tested",
+    "static_wallpaper_and_idle_clock": "not_tested",
+    "full_four_image_rotation_cycle": "not_tested",
+    "cold_boot": "not_tested",
+    "hdmi_real_picture_and_audio": "not_tested",
+    "full_device_rollback": "not_tested（restore 路径已具备，未执行）"
+  },
+  "power_mode": "未改动；screen_off_timeout=600000，screen_saver_time=300，screensaver_activate_on_sleep=0",
+  "known_limits": [
+    "Android 9：CleanHomeController.pulse 的方向键补发不生效，已改为不过滤方向键",
+    "cmd notification allow_listener 在本固件上不生效，GuardRevival 未授权；无障碍服务若被强停需重新用 adb 启用",
+    "厂商属性 ro.CVT_EN_KEEP_ALIVE_LAUNCHER=1、ro.CVT_DEF_LAUNCHER_TYPE=ID_LAUNCHER_DANGBEI，重启后当贝桌面仍会先启动再被拉回",
+    "注入的 Home 键（虚拟键盘）被服务忽略，Home 键行为只能由实体遥控器验证"
+  ],
+  "automatic_actions": [],
+  "agent_note": "本地私有记录，含组件名但不含 IP/序列号/MAC/账号。公开前需再次脱敏核对。"
+}

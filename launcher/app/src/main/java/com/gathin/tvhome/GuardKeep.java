@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * Keeps {@link HomeKeyService} on the accessibility list, the way a China-market TV needs it.
  *
- * TCL and Xiaomi start their own launcher at boot and force-stop a third-party one, which also
+ * Some vendor firmware starts its own launcher at boot and force-stops a third-party one, which also
  * drops its accessibility service. {@link GuardRevival} is bound again by the system afterwards
  * and calls {@link #ensureHomeKey}. With {@code guard_off_in_standby} the service removes itself
  * while the screen is off: on a TCL tc8000 the power key never woke the set while an accessibility
@@ -48,8 +48,11 @@ final class GuardKeep {
     static void ensureHomeKey(Context context) {
         // The helper may already be bound. Arming only inside onServiceConnected misses an opt-in
         // that arrives after that, so the first screen-off does nothing (Philips 65PUS8102).
+        if (CleanHomeMode.held(context)) return;
+        boolean custom = CleanHomeMode.active(context);
+        if (custom) CleanHomeMode.watchAdb(context.getApplicationContext());
         HomeKeyService.applyStandbyOptIn();
-        if (!offInStandby(context)) return;
+        if (!custom && !offInStandby(context)) return;
         if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
                 != PackageManager.PERMISSION_GRANTED) return;
         PowerManager power = context.getSystemService(PowerManager.class);

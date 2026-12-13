@@ -42,6 +42,7 @@ final class ClockScene {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
     private final View content;
+    private VideoWallpaper video;
     private final ImageView ambient;
     private final GradientDrawable glow;
     private int colorIndex;
@@ -86,6 +87,7 @@ final class ClockScene {
     }
 
     void start() {
+        if (video != null) video.start();
         content.setAlpha(0f);
         content.post(() -> {
             placeClock();
@@ -97,6 +99,7 @@ final class ClockScene {
     }
 
     void stop() {
+        if (video != null) video.stop();
         handler.removeCallbacksAndMessages(null);   // the tick and any glow steps still queued
         content.animate().cancel();
         wallpaperGeneration++;   // a decode still running must not attach its picture to a stopped scene
@@ -110,6 +113,7 @@ final class ClockScene {
      * Call before start(), which starts the decode (again after a stop() that dropped an unfinished one).
      */
     void useHomeWallpaper(Context ctx) {
+        video = new VideoWallpaper(ctx, (android.widget.FrameLayout) ambient.getParent(), ambient, "clock", 0.30f);
         Config cfg;
         try {
             cfg = Config.load(ctx);

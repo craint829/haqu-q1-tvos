@@ -9,6 +9,9 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- The built-in video browser in VideoWallpaperActivity lists videos on shared storage; asked for at
+         runtime the first time it opens. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at
          runtime: build-and-install grants it with pm grant, so lint's Android 12 "ask for COARSE with
          FINE" rule does not apply here. -->
@@ -24,7 +27,13 @@
 
     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
          apps that declare a module card (docs/specs/card.md). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+
     <queries>
+        <package android:name="com.dangbei.lerad.screensaver" />
+        <package android:name="com.dangbei.leard.leradlauncher" />
         <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
         <intent>
             <action android:name="android.settings.SETTINGS" />
@@ -60,11 +69,15 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
-        <!-- China-market MIUI TV firmware: the Settings and Wi-Fi pills fall back to Xiaomi's settings app.
-             Fire TV: the real settings menu lives in the stock launcher (see settings_fallback_components). -->
-        <package android:name="com.xiaomi.mitv.settings" />
+        <!-- Vendor settings apps the Settings and Wi-Fi pills fall back to (see settings_fallback_components):
+             the Dangbei projector settings, TCL, and Fire TV, whose real settings menu lives in its launcher. -->
+        <package android:name="com.dangbei.haqusetting" />
         <package android:name="com.tcl.settings" />
         <package android:name="com.amazon.tv.launcher" />
+        <!-- Dangbei (Haqu) projector settings, the settings_fallback_components entry for those sets, and
+             CVTE's source panel, their source_panel_service. -->
+        <package android:name="com.dangbei.haqusetting" />
+        <package android:name="com.cvte.tv.setting" />
         <!-- Coocaa OS sources for the Inputs menu (coocaa_sources); see CoocaaSources. -->
         <provider android:authorities="com.skyworth.tv.provider" />
         <provider android:authorities="com.skyworth.tv.sdk.provider" />
@@ -99,6 +112,16 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".VideoWallpaperActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".CleanActivity" android:exported="true"
+            android:screenOrientation="landscape" android:excludeFromRecents="true" />
+        <receiver android:name=".CleanReceiver" android:exported="true" android:permission="android.permission.DUMP" />
+        <receiver android:name=".CleanBootReceiver" android:exported="true" android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".LauncherSettingsActivity"
             android:exported="false"
@@ -132,13 +155,22 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <!-- The network pill's panel (network_panel): Wi-Fi row plus a VPN switch. It stays alive while
+             VpnProfileControl drives the VPN app, so no noHistory here. -->
+        <activity
+            android:name=".NetworkPanelActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
         <activity
             android:name=".HomeSettingsActivity"
             android:exported="false"
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.NoDisplay" />
-        <!-- Home button for remotes that send KEYCODE_ALL_APPS (Xiaomi). Opt-in: HOME_KEY_SERVICE=1
+        <!-- Home button for remotes that send KEYCODE_ALL_APPS instead of HOME. Opt-in: HOME_KEY_SERVICE=1
              build-and-install.sh; see HomeKeyService. -->
         <service
             android:name=".HomeKeyService"
